@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知时斋 · 使用与放样核对</title>
+<style>
+:root{color:#302f29;background:#f7f4ec;font:17px/1.85 Georgia,SimSun,"Songti SC",serif}body{margin:0 auto;max-width:960px;padding:5vh 6vw 12vh}
+h1,h2,big{font-family:KaiTi,STKaiti,serif;font-weight:normal}h1{margin:.4em 0 .1em;font-size:37px}h2{margin:2em 0 .5em;font-size:26px;color:#73422e;border-bottom:1px solid #baa88c;padding-bottom:.2em}p{margin:.75em 0}header{letter-spacing:.12em;color:#866549}a{color:#804728;text-underline-offset:4px}
+nav{padding:16px 0;display:flex;gap:24px;flex-wrap:wrap}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:16px}td,th{padding:9px 10px;text-align:left;border-bottom:1px solid #dfd7c6}th{font-weight:normal;background:#e8e6dc;color:#324f4e}td:first-child{white-space:nowrap}aside{padding:11px 20px;background:#f2eadc;border-left:3px solid #ad5235}
+small{color:#645b4d}code{font:14px/1.7 Consolas,monospace;overflow-wrap:anywhere}li{padding:3px 0}img{display:block;width:100%;margin:.75em 0}figure{margin:18px 0}figcaption{color:#736550;font-size:14px}strong{color:#773623}
+@media(max-width:640px){:root{font-size:15px}body{padding:22px 4vw}td,th{padding:6px;font-size:14px}td:first-child{white-space:normal}nav{gap:14px}}
+@media print{body{padding:0}h2{break-after:avoid}table,aside,li,figure{break-inside:avoid}nav{display:none}}
+</style>
+<header>苏州老宅　／　二楼茶室　／　2026 年样例</header>
+<h1>节气光历 · 使用与放样核对</h1>
+<nav><a href="节气光历.html">打开模型</a><a href="光历图册.html">翻看 22 张模型截图</a><a href="光历资料/陈设与钉位.xlsx">逐件清单与钉位</a><a href="节气光历·未压缩.html">未压缩版</a></nav>
+<aside><strong>默认孔高 3.550 m 时，理论冬至光斑远端还差 154.85 mm 到北墙。</strong> 孔高上调约 43.35 mm 就到临界。钉心位置、斑缘位置和当年正午的观测偏差分开给出。下列数值对应模型假设，现场复测后再出图。</aside>
+<figure><a href="review/00_初见.png"><img src="review/00_初见.png" alt="立冬正午，从东侧看茶室、天井和门厅"></a><figcaption>2026 年 11 月 7 日　立冬　北京时间 11:41:08　真太阳时正午</figcaption></figure>
+<h2>一　带业主看光</h2>
+<p>把「节气光历.html」拷到本机，用支持 WebGL 2 的 Chrome 或 Edge 双击打开。两份 HTML 都是独立文件，内含三维库、算法、几何与程序纹理，无需启动服务。页面按北京时间所在的公历年打开，初始为该年立冬正午。图册和附带的放样样例固定为 2026 年。</p>
+<ul>
+<li>左键转动，右键平移，滚轮朝指针推近。触屏可单指旋转、双指缩放平移。「方案」顶端选择机位，Esc 收回抽屉，H 隐藏或显示题款与时间轴。</li>
+<li>点节气名，或点一颗铜钉，跳到对应日期的真太阳时正午。共用钉再点切换另一节气。悬停看钉距、光斑尺寸和当年偏差。拖日期时，若已经回到正午，会跟随每天不同的正午时刻。点日期可切换年份。</li>
+<li>「一日」从当日日出播到日落。「一年」循环浏览当前公历年的日期，每天取当地正午。再次点击可暂停。地面短虚线是当日中心光线投到可见地面的轨迹，刻字附近留白，遇器物遮挡会中断。</li>
+<li>推荐从<a href="节气光历.html?cam=room&amp;year=2026">立冬茶室</a>切到<a href="节气光历.html?cam=pin&amp;year=2026">铜钉</a>，接着看<a href="节气光历.html?cam=line&amp;date=2026-06-21">夏至近端</a>、<a href="节气光历.html?cam=tea&amp;date=2026-03-20&amp;time=13:05">春分落在酥饼碟上的光</a>和<a href="节气光历.html?cam=line&amp;date=2026-12-22&amp;h=3.72&amp;fold=1&amp;panel=1">冬至折墙</a>。</li>
+</ul>
+<h2>二　从现场记录到放样</h2>
+<ol>
+<li>从茶室西南内墙角的完成地面起量。X 沿南墙向东，Y 沿西墙向北，Z 向上。确认实测室内净开间、进深、檐口、屋脊与真北方位。南偏东为正，南偏西为负。输入经纬度时北纬、东经用正数。</li>
+<li>在「方案 → 实测」录入七项数据。默认按对称双坡、屋脊居中、完成面水平、墙互相正交计算。孔板在南坡内皮。剖面拖孔，或用数值框调整孔高、距西墙和孔径。孔高变化会改变孔心距南墙的距离。孔径改变边缘与临界，不改变几何中心。</li>
+<li>对照实物复核五道桁条、椽间净空、望砖、屋面构造厚度、檐口和窗框。模型桁条半径 106 mm，南北向在进深 0、1/4、1/2、3/4、1 处，轴心低于对应坡面 192 mm。默认椽宽 66 mm，沿开间等距 18 根。当前实测面板没有逐根录入旧木构偏位的功能。桁条警示按理论中心光线与圆桁求交，边缘掠射、孔板厚度及屋面外侧构造仍要以现场样板检查。</li>
+<li>核对「冬至光斑远端距北墙」和临界标记。负净距按地面继续外推，当斑缘上墙而钉心还在地上时，仍按地面钉心定位。折墙时，北墙钉在平面放样图里取 (X, 进深 + Z)，表内保留实测坐标 (X, 进深, Z)。侧墙、跨墙脚、楼梯洞口、遮挡和孔压椽子的禁钉标记不得当作可施工圆。</li>
+<li>固定孔心垂点 O 和真北基线。按 CSV 或 Excel 的房间坐标独立复核每个 S 距离。SVG 是毫米原寸裁幅，默认宽 580 mm、高 6001 mm。使用支持长幅或平铺的打印工具，选 100%，关闭适应纸张。分幅按边缘每 500 mm 的十字拼接，先量横竖各 100 mm 校尺，再复核两至钉距。DXF 为 R12 AC1009，导入约定 1 图形单位等于 1 mm，节气拼音和 P01–P13 对应表中编号。</li>
+<li>先用可移除标记和临时孔板观察真太阳时正午的光路。现场完成面、墙身倾斜、真实孔喉、邻屋和树冠会影响观测。确认实物、校尺、结构和屋面防水细节后，再决定开孔和下钉。每次变更方案请立即导出，刷新后页面按网址或默认值初始化。</li>
+</ol>
+<nav><a href="光历资料/默认放样/铜钉坐标.xlsx">默认坐标表</a><a href="光历资料/默认放样/铜钉坐标.csv">CSV</a><a href="光历资料/默认放样/原寸放样.svg">原寸 SVG</a><a href="光历资料/默认放样/原寸放样.dxf">DXF</a><a href="光历资料/默认放样/当前画面.png">下载样张</a></nav>
+<h2>三　默认值怎么核</h2>
+<table><tr><th>核对点</th><th>模型读数</th><th>量测含义</th></tr>
+<tr><td>孔心</td><td>2000，750，3550 mm</td><td>O 点去掉 Z 高度，南坡坡度 1.4 / 3</td></tr>
+<tr><td>夏至</td><td>Y = 1240.754 mm</td><td>比 O 向北 490.754 mm，斑宽 × 长约 63.35 × 62.60 mm</td></tr>
+<tr><td>春分 · 秋分</td><td>Y = 2909.283 mm</td><td>理论赤纬为 0°，距 O 为 2159.283 mm</td></tr>
+<tr><td>立春 · 立冬</td><td>Y = 4644.030 mm</td><td>2026 年两次正午分别比理论钉心偏南 16.46、12.85 mm</td></tr>
+<tr><td>冬至</td><td>Y = 5773.002 mm</td><td>距 O 为 5023.002 mm，斑宽 × 长约 87.23 × 144.30 mm</td></tr>
+<tr><td>冬至北端</td><td>Y = 5845.151 mm</td><td>钉心到墙 227.00 mm，减去半个光斑长度约 72.15 mm</td></tr>
+<tr><td>临界孔高</td><td>3593.354 mm</td><td>当前坡度和孔径下，冬至理论斑缘刚好到北墙脚</td></tr></table>
+<p>永久钉位采用固定黄赤交角 ε = 23.439291111°。每隔 15° 取一次太阳黄经 λ，赤纬 δ = asin(sin ε · sin λ)。按纬度 φ 和孔高 H，水平地面钉距 S = H · tan(φ − δ)。若朝向为南偏东 θ，真北在房间轴系的方向为 (sin θ, cos θ)，所以钉心为 O + S · (sin θ, cos θ)。发生折墙时先求射线到墙的交点，再以到墙地面段加墙上竖段计 S。</p>
+<p>孔板在光线法平面投影为椭圆，用光程乘太阳视半径的正切向外扩张，再沿光线投到受光面。设指向太阳的单位向量为 u，接收面法向为 n，测量方向为 v，坡面法向为 N，令 a = v − n · (v·u)/(n·u)。方向 v 上的半宽为孔半径乘 √(|a|² − (a·N)²)，加光程乘 tan(0.26656°) · |a|。理论钉位用平均日面半径，动画按日地距离变化。斑缘与孔高成一次关系，临界按最北斑缘求解。</p>
+<p>日照位置用 <a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">NOAA / Meeus 算法</a>，以当地时角为零迭代求正午，采用标准大气折射近似。日出落取太阳几何中心高度 −0.833°。交节时刻由内嵌 Astronomy Engine 求视黄经。偏差列按交节所在北京时间自然日的真太阳时正午计算，正值向北或上墙，负值向南或下墙。以地面或墙面基准平面比较，未用凸起 5 mm 钉帽的受光高度改动放样坐标。</p>
+<h2>四　验证与边界</h2>
+<p><strong>17 项计算和放样测试、35 项离线页面检查通过。</strong> 其中太阳角度对照 <a href="https://midcdmz.nlr.gov/spa/">NREL SPA 参考例</a>，方位及天顶角容差 0.006°。交节时间用<a href="https://www.hko.gov.hk/tc/gts/astron2026/files/HKO_almanac_2026.pdf">香港天文台 2026 年历</a>的夏至、立冬、小雪和冬至核对，容差 90 秒。另测了闰日 00:00、年度循环和修改七项实测参数后的吊件支承。</p>
+<p>实际用页面按钮下载文件，再以 XML、CSV、openpyxl、ezdxf 1.4.5 和 PNG 解码器回读。表与图的 13 个圆心逐一对照独立三角公式，数值序列化最大偏差小于 0.001 mm。DXF 读取后审核 0 错误、0 修复。该精度仅表示文件写入一致，未做实地测绘、实物日照试验、打印或 CAD 打印设备校准。</p>
+<p>模型有 280 件陈设，茶室 211 件，天井 20 件，门厅 49 件。默认房屋与陈设合计 901,042 个三角面，其中逐件物品 586,972 面。铜线、光效、小人和建筑均不计入陈设件数，棋局按 29 颗棋子逐一计，扣除棋子茶室仍有 182 件。自动检查分区、走廊、楼板与支承、悬吊、水面及件间穿插。默认检测错误和结构交叠均为零。范围容差 0.1 mm，地面和实体交叠 1 mm，支承间隙 2 mm。薄开口和采样未覆盖的局部接触仍可能漏检。</p>
+<table><tr><th>机位</th><th>连续转动</th><th>转动帧时 P95</th><th>静止机位，浮尘持续</th></tr><tr><td>全貌</td><td>106.97 FPS</td><td>16.7 ms</td><td>299.80 FPS</td></tr><tr><td>茶席</td><td>65.49 FPS</td><td>26.8 ms</td><td>276.53 FPS</td></tr></table>
+<p>Windows，Chrome 158 无头模式，NVIDIA GeForce RTX 5070 Laptop GPU，ANGLE D3D11，1920 × 1080，设备像素比 1。立冬正午，机位预热 0.9 秒后各量约 5.2 秒，按浏览器动画帧计。连续转动绕目标左右约 7.3°，静止复用静态场景并持续渲染光尘。未测其他电脑、集显、电池模式或显示器实际刷新帧率。</p>
+<p>楼梯采用旧宅陡梯比例，楼下层高、庭院、邻屋、家具和 1∶30 铭牌为展示设定。改变房间尺寸会缩放陈设，单独移动孔位不会移动家具。按实测修改后请重新自检。天光、软影、玻璃高光、烟尘、光晕、枫叶物候和灯光属于实时近似。窗直射与孔光共用日照强度，窗侧乘 0.42。远看仅扩展空中晕光。中心射线控制光柱终点，光斑按接收表面深度裁切。多物件同时擦过光束时，空气部分可能提前终止。未做现场照度标定。</p>
+<nav><a href="光历资料/计算与放样测试.txt">测试输出</a><a href="光历资料/几何自检.json">几何明细</a><a href="光历资料/验证记录.json">浏览器和性能记录</a><a href="review/拍摄条件.json">各图机位及落点</a></nav>
+<h2>五　重拍与自查</h2>
+<p>直接双击 HTML 时，PNG 等文件保存在浏览器设置的下载位置。使用「复核与复拍」目录的「本地预览.cmd」，下载会写入 <code>review/手动/</code>。选择「方案 → 分区自查」可独显分区、单独截图或导出现场方案几何报告。页面自检只在点击时运行。</p>
+<p>附加工具使用 Python、Playwright 和本机 Chrome 或 Edge。已用本机 Python 3.11 验证。主页面本身无需这些工具。进入「复核与复拍」目录后可按下列方式操作。</p>
+<ul><li><code>python review.py --album</code> 固定 2026 年，以 1920 × 1080 重拍 22 帧，更新同名 PNG 及拍摄条件。</li>
+<li><code>python review.py --cam 铜线 --date 2026-12-22 --time noon --h 3.72 --fold --ui</code> 另存单张至手动目录。可追加 <code>--zone 书画案</code>。</li>
+<li><code>python review.py --audit</code> 重跑模型检查。<code>node --test verify.cjs</code> 独立跑计算与放样测试，已打入依赖，使用 Node.js 24 验证。</li></ul>
+<p>也可以在文件网址末尾直接加 <code>?cam=铜钉&amp;date=2026-11-07&amp;time=noon&amp;h=3.55&amp;x=2&amp;diam=30&amp;ui=0&amp;still=2.1</code>。机位可用 12 个中文名或「院望」「屋檐」，时刻可用 <code>13:05</code>。<code>panel=1</code> 展开方案，<code>fold=1</code> 开启墙段，<code>zone=茶席</code> 单区显示。<code>still</code> 以秒固定烟尘动画。不同显卡和系统字体会影响像素表现。</p>
+</html>
+

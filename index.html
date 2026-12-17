@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>节气光历 · 苏州老宅 · 二楼茶室</title>
+<style>
+:root{
+  --ink:#322f29;--muted:#676052;--pale:#f2eee5;--paper:#faf7ef;--rule:#c6bead;
+  --red:#a13d24;--ochre:#a16e38;--font:Georgia,Cambria,"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;
+  --brush:KaiTi,STKaiti,"Kaiti SC","BiauKai","FangSong",serif;
+  --margin:clamp(24px,4.35vw,106px);--top:clamp(26px,6.5vh,100px);--drawer:min(100vw,366px);
+}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--pale);color:var(--ink);font:15px/1.5 var(--font);font-variant-numeric:tabular-nums lining-nums}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button{padding:0;background:none;border:none}
+:where(button,input,select,summary):focus-visible{outline:2px solid var(--ochre);outline-offset:3px}
+button:hover,summary:hover{color:var(--red)}
+svg{display:block}
+[hidden]{display:none!important}
+#scene,#ui,#veil{position:fixed;inset:0;width:100%;height:100%}
+#scene{display:block;touch-action:none;outline:none}
+#veil{z-index:10;display:grid;place-items:center;background:var(--pale);font:20px var(--brush);letter-spacing:.5em;text-indent:.5em;transition:opacity .65s}
+#veil.done{opacity:0;pointer-events:none}
+#ui{pointer-events:none;user-select:none}
+#open,#timeline,#panel{pointer-events:auto}
+
+/* 题款 */
+#inscription{position:absolute;top:var(--top);left:var(--margin);display:flex;flex-direction:row-reverse;gap:clamp(9px,1vw,21px);align-items:flex-start;font-family:var(--brush)}
+#inscription h1,#inscription p{writing-mode:vertical-rl;margin:0;line-height:1}
+#inscription h1{font-weight:normal;font-size:clamp(36px,min(3.14vw,5.4vh),72px);letter-spacing:.2em;color:#25251f}
+#inscription p{margin-top:.3em;font-size:clamp(15px,min(1.2vw,2.1vh),24px);letter-spacing:.16em;color:#4e473b;white-space:nowrap}
+#inscription .sign{display:flex;align-items:center;flex-direction:column;gap:13px}
+#stamp{width:clamp(23px,min(1.66vw,3vh),36px);transform:rotate(-2deg)}
+#open{position:absolute;top:var(--top);right:var(--margin);display:flex;gap:10px;align-items:center;color:#4c4438;font-size:16px;letter-spacing:.16em;padding:7px 12px 7px 15px;background:#f5f1e8b5;border:1px solid #93897699;transition:background .2s}
+#open:hover{color:var(--red);border-color:var(--red);background:var(--paper)}
+#ui.near #inscription:before{content:"";position:absolute;inset:-80% -110% -50% -150%;background:radial-gradient(ellipse,#f3eee3ed 1%,#f3eee392 36%,transparent 68%);z-index:-1}
+
+/* 节气与昼夜 */
+#timeline{position:absolute;bottom:0;left:0;right:0;padding:0 var(--margin) clamp(20px,2.65vh,46px);container-type:inline-size;transition:right .25s}
+#timeline:before{content:"";position:absolute;inset:-20px 0 0;z-index:-1;background:linear-gradient(transparent,#f2eee557 35%,#f2eee574);pointer-events:none}
+#ui.near #timeline:before{inset:-36px 0 0;background:linear-gradient(transparent,#f2eee5ed 30%,#f2eee5 95%)}
+#current{display:flex;gap:clamp(24px,3.2cqw,80px);height:46px;align-items:center;white-space:nowrap}
+#moment,#angles,#playback,#time-ruler{display:flex;align-items:center}
+#moment{gap:clamp(11px,1cqw,22px);font-size:clamp(17px,1.24cqw,25px)}
+#term-now{color:var(--red);font:1.33em var(--brush);letter-spacing:.1em;text-indent:.1em}
+#day-field{position:relative;cursor:pointer;letter-spacing:.055em}
+#day-field:hover{color:var(--red)}
+#day-field:focus-within{outline:1px solid var(--ochre);outline-offset:3px}
+#day-picker{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#day-picker::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+#local-time{font-size:.9em;letter-spacing:.05em;border-left:1px solid var(--rule);padding-left:clamp(11px,1cqw,22px)}
+#angles{font-size:clamp(12px,.83cqw,16px);gap:1.35em;color:var(--muted)}
+#angles span{display:inline-block;text-align:right;color:var(--ink);margin-left:.45em}
+#alt{min-width:3.45em}#az{min-width:3.75em}
+#time-ruler{flex:1;gap:14px;font-size:13px;color:var(--muted)}
+.rail{position:relative;height:1px;background:#81756185;flex:1}
+.slider{margin:0;padding:0;border:none;background:none;opacity:0;cursor:ew-resize;appearance:none;position:absolute;top:-12px;left:-8px;width:calc(100% + 16px);height:25px;z-index:1;touch-action:pan-y}
+.slider::-webkit-slider-thumb{appearance:none;width:16px;height:16px}
+.slider::-moz-range-thumb{width:16px;height:16px;border:none}
+.rail:has(:focus-visible){outline:1px solid var(--ochre);outline-offset:7px}
+.cursor,#meridian,#daylight,.time-mark{position:absolute;pointer-events:none}
+.cursor{width:10px;height:10px;top:50%;left:var(--pos);transform:translate(-50%,-50%);border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--pale)}
+#daylight{top:-1px;height:3px;left:var(--rise);right:calc(100% - var(--set));background:#af8449}
+#meridian{height:15px;width:1px;top:-7px;left:var(--noon);background:#544739}
+#hour-axis .cursor{background:#7c4b2b}
+#hour-axis.exact .cursor{background:var(--red);box-shadow:0 0 0 2px var(--pale),0 0 0 3px #a13d2480}
+.time-mark{top:6px;font-size:12px;transform:translateX(-50%);letter-spacing:.03em}
+#rise{left:var(--rise)}#set{left:var(--set)}
+#playback{gap:clamp(12px,1.3cqw,28px);font-size:clamp(14px,1cqw,18px)}
+#playback button{display:flex;align-items:center;gap:.42em;padding:6px 0;letter-spacing:.08em}
+#playback button[aria-pressed="true"]{color:var(--red)}
+.play-mark{width:9px;height:11px;display:block;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+button[aria-pressed=true] .play-mark{background:none;clip-path:none;border-inline:3px solid}
+#noon{border-left:1px solid var(--rule);padding-left:1.2em!important}
+#year-window{padding:20px 0 0;position:relative}
+#year-axis{margin-inline:.45em}
+#year-axis:after{content:"";position:absolute;left:0;right:0;height:4px;bottom:1px;background:repeating-linear-gradient(to right,#8d7c624f 0 1px,transparent 1px var(--week));pointer-events:none}
+#terms{position:relative;height:35px;margin-inline:6.75px}
+.term{position:absolute;top:10px;transform:translateX(-50%);line-height:1.4;letter-spacing:.09em;text-indent:.09em;font-size:clamp(13px,.89cqw,17px);width:2.5em;color:#625d51;white-space:nowrap}
+.term:before{content:"";position:absolute;left:50%;width:1px;height:9px;top:-15px;background:#756852;pointer-events:none}
+.term.pivot{color:#332f27}
+.term.pivot:before{height:13px;top:-17px}
+.term:hover,.term[aria-current]{color:var(--red)}
+.term[aria-current]{font-weight:600}
+.term[aria-current=date]:before{visibility:hidden}
+
+/* 方案 */
+#panel{position:absolute;inset:0 0 0 auto;width:var(--drawer);background:#faf7ef;box-shadow:-8px 0 38px #35270f17;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9bea8 transparent;transform:translateX(105%);transition:transform .25s,visibility .25s;visibility:hidden;font-size:14px;padding:0 23px 28px}
+#ui.open #panel{transform:none;visibility:visible}
+#ui.open #open{display:none}
+#ui.open #timeline{right:var(--drawer)}
+#panel header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;background:#faf7effa;padding:16px 0 12px;border-bottom:1px solid var(--rule)}
+#panel h2{margin:0;font:25px/1.25 var(--brush);letter-spacing:.2em}
+#close{padding:8px}
+#panel section,#panel details{padding:14px 0;border-bottom:1px solid #d6cdbd}
+#panel details:last-child{border:0}
+#panel summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+#panel summary::-webkit-details-marker{display:none}
+#panel summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid #625649;border-width:0 1px 1px 0;margin-right:8px}
+#panel details[open] summary:after{transform:rotate(225deg)}
+#panel h3,#panel summary{margin:0;color:#45392e;font-weight:normal;font-size:16px;letter-spacing:.14em}
+#panel h3{display:flex;align-items:center;justify-content:space-between}
+.aside,.hint,.fine{font-size:12px;color:var(--muted);letter-spacing:.025em}
+.hint{margin:8px 0 0;line-height:1.7}
+.fine{font-size:13px}
+#panel h3 button{font-size:13px;letter-spacing:.1em}
+.views{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:7px}
+.views button,.files button,#audit-btn,select{border:1px solid #cfc6b5;padding:5px 0;font-size:14px}
+.views button:hover,.files button:hover,#audit-btn:hover{border-color:var(--ochre)}
+.views button[aria-pressed=true]{background:#4a493d;color:var(--paper);border-color:#4a493d}
+.views + .views{margin-top:5px}
+#drawing{margin:4px 0 6px;width:100%;touch-action:none;overflow:visible}
+#drawing text{font:12px var(--font);fill:#544939}
+#drawing #roof-drag{cursor:grab}
+#drawing #roof-drag:active{cursor:grabbing}
+.adjust,.measure label,#zone-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.adjust>label{width:4.2em}
+.unit{width:21px;font-size:12px;color:var(--muted)}
+.numeric{background:#fffaf280;border:1px solid #cfc6b5;width:65px;padding:3px 6px;text-align:right;appearance:textfield;-moz-appearance:textfield}
+.numeric::-webkit-inner-spin-button,.numeric::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.adjust .slider{height:27px;top:-13px}
+.adjust .cursor{background:#6b5638;border-radius:0;width:8px;height:12px;box-shadow:none}
+.adjust .rail{margin:0 3px}
+#critical{position:absolute;top:-9px;width:1px;height:18px;background:var(--red);pointer-events:none}
+#critical:before{content:"";position:absolute;top:-1px;left:-3px;border-top:4px solid var(--red);border-inline:3.5px solid transparent}
+#fold-row{display:flex;align-items:center;justify-content:space-between;margin-top:11px;cursor:pointer}
+#fold{appearance:none;position:relative;margin:0;background:#c4bbaa;width:32px;height:17px;border-radius:10px;cursor:pointer}
+#fold:before{content:"";position:absolute;top:2px;left:2px;background:var(--paper);height:13px;width:13px;border-radius:100%}
+#fold:checked{background:#655238}
+#fold:checked:before{left:17px}
+dl,dd{margin:0}
+#readings{margin-top:8px;line-height:1.86;user-select:text}
+#threshold:before{content:"";display:inline-block;width:1px;height:.85em;background:var(--red);margin-right:7px}
+dl>div{display:flex;gap:8px;justify-content:space-between}
+dd{text-align:right}
+dt{color:var(--muted)}
+.warning,.warning dt,#alerts{color:#9d2d1a}
+.warning{font-weight:bold}
+#alerts:not(:empty){margin-top:10px;padding:4px 0 4px 10px;border-left:2px solid;line-height:1.7;font-size:13px}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.files button:last-child{grid-column:1/-1}
+.files small{font-size:12px;color:var(--muted);margin-left:.5em}
+#zone-row select{flex:1;padding:5px;background:transparent}
+#audit-btn{padding-inline:10px}
+.measure{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+.measure label{gap:4px;white-space:nowrap;justify-content:space-between}
+.measure .numeric{width:100%;max-width:79px}
+.measure span{min-width:18px;color:var(--muted);font-size:12px}
+#pin-tip{position:absolute;width:max-content;max-width:min(255px,94vw);background:#fffaf1f7;padding:12px 16px;color:#393126;border-top:2px solid #ab793e;box-shadow:0 5px 30px #1e0e0026;font-size:13px;line-height:1.85}
+#pin-tip strong{font:20px var(--brush);letter-spacing:.1em}
+#pin-tip dd{margin-left:12px}
+
+@container (max-width:1140px){
+  #current{gap:20px}#angles{flex-direction:column;gap:0;align-items:flex-end}#time-ruler{gap:8px}
+}
+@container (max-width:885px){
+  #angles{font-size:12px}#moment{font-size:16px;gap:8px}#current{gap:15px}
+  #time-ruler>span{display:none}#noon{padding-left:10px!important}
+  .term{font-size:12px;width:2.25em}
+}
+@container (max-width:760px){
+  #current{display:grid;grid-template-columns:1fr auto;gap:4px 17px;height:auto}
+  #time-ruler{grid-row:2;grid-column:1;height:36px}
+  #time-ruler>span{display:inline}#angles{grid-row:2;grid-column:2;flex-direction:row;gap:12px;justify-content:flex-end}
+  #playback{justify-content:flex-end}#moment{font-size:17px}#year-window{padding-top:14px}
+  .term{writing-mode:vertical-lr;width:auto;letter-spacing:.2em;text-indent:0}
+  #terms{height:40px}
+}
+@container (max-width:475px){
+  #current{grid-template-columns:minmax(0,1fr) auto;gap:2px 9px}
+  #moment{grid-column:1;gap:6px;font-size:15px}#local-time{padding-left:6px}
+  #angles{grid-column:2;grid-row:1;flex-direction:column;gap:0}
+  #time-ruler{grid-column:1}#time-ruler>span{display:none}
+  #playback{grid-column:2;grid-row:2;font-size:13px;gap:7px}
+  .play-mark{width:7px;height:9px}#playback button{gap:4px;letter-spacing:0}#noon{padding-left:6px!important}
+  #noon svg{display:none}.time-mark{font-size:10px}.time-mark span{display:none}
+  .term{writing-mode:horizontal-tb;font-size:12px;letter-spacing:0;width:2em}
+  #year-window{padding-top:33px}#terms{height:24px}
+  .term:nth-child(odd){top:-28px}.term:nth-child(odd):before{top:21px}
+}
+@container (max-width:345px){
+  #moment{font-size:clamp(12px,4.45cqw,15px);gap:5px}
+  #current{column-gap:6px}
+  #playback{gap:5px;font-size:12px}
+  .term{font-size:11px;transform:translateX(-50%) scaleX(.94)}
+}
+@media (max-width:760px){
+  :root{--margin:18px;--top:24px}
+  #timeline{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  #inscription h1{font-size:31px}#inscription p{font-size:13px}
+  #stamp{width:19px}#open{font-size:14px;gap:6px;padding:6px 10px}
+  #ui.open #timeline{visibility:hidden}
+}
+@media (max-height:640px){
+  :root{--top:18px}
+  #inscription h1{font-size:28px}#inscription p{font-size:12px}
+  #stamp{width:17px}#inscription .sign{gap:6px}
+  #timeline{padding-bottom:9px}
+}
+@media (max-width:355px){
+  :root{--margin:12px}#panel{padding-inline:15px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="veil" role="status">候光</div>
+<div id="ui">
+  <div id="inscription">
+    <h1>节气光历</h1>
+    <div class="sign">
+      <p>苏州老宅 · 二楼茶室</p>
+      <svg id="stamp" viewBox="0 0 40 40" aria-label="知时印" role="img">
+        <path d="M2 1L37 1.6Q39 1 39 4L38.5 37Q39 39 36 39L3 38.6Q.8 38 .9 36L1.2 4Q1 1 2 1" fill="#ac3724"/>
+        <g fill="none" stroke="#f6e6ce" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M3.7 3.4L36.6 4L36 36.3L3.3 36Z" stroke-width="1"/>
+          <path stroke-width="1.75" d="M24 6.5L21.8 13M23.3 9H28M25.1 9V20Q25 30 21.3 33M21.6 19H28M25 23L28.2 32M30 10H33.9V30H30ZM6.1 10H9.7V29H6.1ZM6.1 19H9.7M12.8 11H17.7M15 6.4V16M11.9 16H18.7M12 21H18.4M16.5 17V31Q16.5 33.5 13.5 33M12.1 24.5L13.3 28"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <button id="open" aria-controls="panel" aria-expanded="false" title="查看机位、调整孔位与导出">方案
+    <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path fill="none" stroke="currentColor" d="M1 1.5H13M1 7H13M1 12.5H13"/></svg>
+  </button>
+  <div id="timeline" aria-label="日期与时间">
+    <div id="current">
+      <div id="moment">
+        <label id="day-field" title="选择公历日期"><time id="day-text"></time><input id="day-picker" type="date" aria-label="选择公历日期"></label>
+        <span id="term-now"></span>
+        <time id="local-time" title="北京时间"></time>
+      </div>
+      <div id="angles">
+        <div>高度角<span id="alt"></span></div>
+        <div>方位角<span id="az"></span></div>
+      </div>
+      <div id="time-ruler">
+        <span>00</span>
+        <div class="rail" id="hour-axis">
+          <div id="daylight"></div><div id="meridian"></div><div class="cursor"></div>
+          <div class="time-mark" id="rise"><span>日出 </span><time></time></div>
+          <div class="time-mark" id="set"><span>日落 </span><time></time></div>
+          <input class="slider" id="hour-slide" aria-label="北京时间" type="range" min="0" max="1440" step="1">
+        </div><span>24</span>
+      </div>
+      <div id="playback">
+        <button id="play-day" aria-pressed="false"><i class="play-mark"></i>一日</button>
+        <button id="play-year" aria-pressed="false"><i class="play-mark"></i>一年</button>
+        <button id="noon" aria-pressed="false" title="回到真太阳时正午">
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.4">
+            <circle cx="10" cy="10" r="4.2"/><path d="M10 1V4M10 16V19M1 10H4M16 10H19M3.6 3.6L5.7 5.7M14.3 14.3L16.4 16.4M3.6 16.4L5.7 14.3M14.3 5.7L16.4 3.6"/>
+          </svg>正午
+        </button>
+      </div>
+    </div>
+    <div id="year-window">
+      <div class="rail" id="year-axis"><div class="cursor"></div><input id="date-slide" type="range" class="slider" min="0" step="1" aria-label="年内日期"></div>
+      <div id="terms"></div>
+    </div>
+  </div>
+  <aside id="panel" aria-label="方案" inert>
+    <header>
+      <h2>方案</h2>
+      <button id="close" title="收起方案 · Esc" aria-label="收起方案">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1L15 15M1 15L15 1" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </header>
+    <section>
+      <h3>机位<span class="aside">拖动旋转 · 滚轮缩放</span></h3>
+      <div class="views" id="wide" role="group" aria-label="整体和光历"></div>
+      <div class="views" id="detail" role="group" aria-label="凑近看"></div>
+    </section>
+    <section>
+      <h3>南北剖面<span class="aside">沿南坡拖动红点调节孔高</span></h3>
+      <svg id="drawing" viewBox="0 0 312 183" role="img" aria-label="沿房间进深投影的孔位、夏至和冬至正午光线">
+        <path id="house" fill="#ede5d5" fill-opacity=".47" stroke="#655844" stroke-width="1.5"/>
+        <path id="eaves" stroke="#655844" stroke-width="2.7" fill="none"/>
+        <path id="window" stroke="#fbf8f1" stroke-width="3.5"/>
+        <g id="purlins" fill="#827563"/>
+        <path id="plumb" stroke="#918373" stroke-dasharray="2 3"/>
+        <path id="copper-line" stroke="#b07d42" stroke-width="2.4" fill="none"/>
+        <path id="summer-line" stroke="#ad7426" stroke-width="1.6"/>
+        <path id="winter-line" stroke="#436163" stroke-width="1.6"/>
+        <circle id="summer-point" r="3" fill="#ad7426"/>
+        <circle id="winter-point" r="3" fill="#436163"/>
+        <text id="summer-label" text-anchor="middle">夏至</text>
+        <text id="winter-label" text-anchor="middle">冬至</text>
+        <text id="south" text-anchor="end">南</text>
+        <text id="north" text-anchor="start">北</text>
+        <text id="foot" text-anchor="end">O</text>
+        <g id="roof-drag">
+          <path id="slope-hit" fill="none" stroke="transparent" stroke-width="19" />
+          <g id="hole"><circle r="10" fill="#ab3217" opacity=".14"/><circle r="5.5" fill="#a13d24" stroke="#faf7ef" stroke-width="2"/></g>
+        </g>
+      </svg>
+      <div id="hole-controls"></div>
+      <label id="fold-row">铜线折上墙面<input id="fold" type="checkbox" role="switch"></label>
+      <div id="alerts" role="status"></div>
+    </section>
+    <section>
+      <h3>读数<span class="aside">节气理论正午</span></h3>
+      <dl id="readings">
+        <div><dt>孔心距南墙 / 西墙</dt><dd id="position"></dd></div>
+        <div id="gap-row"><dt>冬至光斑远端距北墙</dt><dd id="gap"></dd></div>
+        <div><dt>夏至偏北距 O 点</dt><dd id="offset"></dd></div>
+        <div><dt>临界孔高</dt><dd id="threshold"></dd></div>
+        <div><dt>光斑宽度</dt><dd id="width"></dd></div>
+        <div><dt>光斑长度</dt><dd id="length"></dd></div>
+        <div><dt>铜线长度</dt><dd id="line-length"></dd></div>
+        <div><dt>当前受光面</dt><dd id="hit"></dd></div>
+      </dl>
+      <p class="hint">钉位取节气理论赤纬。历书交节时刻与当天真太阳时正午有别，加上大气折射，实际光斑会略偏离钉心。页面时刻均为北京时间。</p>
+    </section>
+    <section>
+      <h3>出图<span class="aside">钉帽直径 26 mm</span></h3>
+      <div class="files">
+        <button data-save="xlsx">铜钉坐标<small>XLSX</small></button>
+        <button data-save="csv">铜钉坐标<small>CSV</small></button>
+        <button data-save="svg">1:1 放样图<small>SVG</small></button>
+        <button data-save="dxf">R12 图纸<small>DXF</small></button>
+        <button data-save="png">当前画面<small>PNG</small></button>
+      </div>
+      <p class="hint">室内西南角地面为原点，X 向东，Y 向北，Z 向上。图表以 mm 计，墙段按 (X, D + Z) 展开，D 为进深。打印用原尺寸，先核尺再放样。</p>
+    </section>
+    <details>
+      <summary>分区自查</summary>
+      <div id="zone-row">
+        <select id="zones" aria-label="单独查看陈设分区"><option value="">全部分区</option></select>
+        <button id="audit-btn" data-save="audit">导出自检</button>
+      </div>
+      <p class="hint">选定分区后，用上方的「当前画面」单独截图。按 H 隐藏或显示界面。</p>
+    </details>
+    <details>
+      <summary>实测</summary>
+      <div id="measures" class="measure"></div>
+      <p class="hint">室内净尺寸。朝向以正南为零，南偏东取正，南偏西取负。铜线沿真南北，坐标仍按房间轴线量取。移动孔位后，陈设位置不随之调整。</p>
+    </details>
+  </aside>
+  <div id="pin-tip" role="tooltip" hidden></div>
+</div>
+<!--CODE-->
+</body>
+</html>
